@@ -82,6 +82,7 @@ export function flattenCode(
     throw 'source not found: ' + remappedPath
   }
 
+  imported.push(remappedPath)
   let source = sources[remappedPath].content
 
   if (remove_pragma) {
@@ -131,7 +132,6 @@ export function flattenCode(
       //   })
       // }
 
-      imported.push(remappedRealPath)
       flatImport = flattenCode(
         stdJson,
         realPath,

@@ -119,6 +119,16 @@ test('modexp gas calculation preserves exponent padding at word boundaries', () 
   }
 })
 
+test('flattening a circular import includes the entry contract once', () => {
+  const { flattenCode } = require('../util/flatten.ts')
+  const sources = {
+    'src/A.sol': { content: 'import "./B.sol"; contract A {}' },
+    'src/B.sol': { content: 'import "./A.sol"; contract B {}' },
+  }
+  const code = flattenCode({ sources }, 'src/A.sol')
+  assert.deepEqual(code.match(/contract \w+/g), ['contract B', 'contract A'])
+})
+
 test('generated worker loads a compiler, compiles Solidity, and reports failures', () => {
   const responses = []
   let listener
