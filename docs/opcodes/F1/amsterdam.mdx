@@ -1,0 +1,14 @@
+## Gas
+
+```
+static_gas = {gasPrices|call}
+dynamic_gas = memory_expansion_cost + code_execution_cost + address_access_cost + positive_value_cost + value_to_empty_account_cost
+```
+
+The memory expansion cost explanation can be found [here](/about). The full [state gas](/about) reservoir is forwarded to the sub context; the 63/64 cap applies only to remaining gas ([EIP-8037](https://eips.ethereum.org/EIPS/eip-8037)).
+
+The different costs are:
+- `code_execution_cost` is the cost of executing the called code (limited by `gas`).
+- `address_access_cost` is {gasPrices|warmstorageread} if `address` is warm, otherwise {gasPrices|coldaccountaccess} (see [access sets](/about)).
+- `positive_value_cost` is {gasPrices|callValueTransfer} if `value` is non-zero. A call stipend of {gasPrices|callStipend} is subtracted from the cost and added to `gas` so a basic fallback can run.
+- `value_to_empty_account_cost` applies when `value` is non-zero and `address` is empty (zero balance, zero nonce, and no code): {gasPrices|stateBytesPerNewAccount} bytes of state gas at {gasPrices|costPerStateByte} gas per byte, returned if the call fails or reverts.

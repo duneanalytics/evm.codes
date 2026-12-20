@@ -33,6 +33,7 @@ const docComponents = {
   td: Doc.TD,
   a: Doc.A,
   pre: Doc.Pre,
+  StackLabel: Doc.StackLabel,
 }
 
 const API_DYNAMIC_FEE_DOC_URL = '/api/getDynamicDoc'

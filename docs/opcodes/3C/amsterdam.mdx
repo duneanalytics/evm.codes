@@ -1,0 +1,11 @@
+## Gas
+
+```
+minimum_word_size = (size + 31) / 32
+
+static_gas = {gasPrices|extcodecopy}
+dynamic_gas = {gasPrices|copy} * minimum_word_size + memory_expansion_cost + address_access_cost + {gasPrices|warmstorageread}
+```
+
+The memory expansion cost explanation can be found [here](/about).
+If the accessed address is warm, `address_access_cost` is {gasPrices|warmstorageread}; otherwise, it is {gasPrices|coldaccountaccess} (see [access sets](/about)). Reading the code adds {gasPrices|warmstorageread} ([EIP-8038](https://eips.ethereum.org/EIPS/eip-8038)).

@@ -15,7 +15,7 @@ From the Tangerine Whistle fork, `gas` is capped at all but one 64th (`remaining
 
 If the caller doesn't have enough balance to send the [value](/#34), the call fails but the current [context](/about) is not reverted.
 
-Not allowed in EOFv1 code, code containing this instruction will fail validation.
+From the Amsterdam fork, sending a non-zero [value](/#34) to another account emits a `Transfer(address,address,uint256)` log from `0xfffffffffffffffffffffffffffffffffffffffe` with the sender and recipient as topics and the amount as data ([EIP-7708](https://eips.ethereum.org/EIPS/eip-7708)). The log is discarded if the context reverts.
 
 ## Stack input
 
@@ -40,4 +40,4 @@ Not allowed in EOFv1 code, code containing this instruction will fail validation
 The state changes done by the current context are [reverted](#FD) in those cases:
 - Not enough gas.
 - Not enough values on the stack.
-- The current execution context is from a [STATICCALL](/#FA) (since Byzantium fork) or an [EXTSTATICCALL](/#FB) (since EOF fork) and the [value](/#34) is not 0.
+- The current execution context is from a [STATICCALL](/#FA) (since Byzantium fork) and the [value](/#34) is not 0.

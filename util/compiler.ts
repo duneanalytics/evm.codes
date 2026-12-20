@@ -1,7 +1,11 @@
+import {
+  decodeEIP8024PairImmediate,
+  decodeEIP8024SingleImmediate,
+  encodeEIP8024PairImmediate,
+  encodeEIP8024SingleImmediate,
+} from '@ethereumjs/evm'
 import BN from 'bn.js'
 import { IInstruction, IReferenceItem } from 'types'
-
-import { EOF_FORK_NAME } from './constants'
 
 // Version here: https://github.com/ethereum/solc-bin/blob/gh-pages/bin/list.txt
 export const compilerVersion = `soljson-v0.8.31+commit.fd3a2265`
@@ -20,6 +24,10 @@ export const getTargetEvmVersion = (forkName: string | undefined) => {
   if (forkName === 'muirGlacier') {
     return 'berlin'
   }
+  // solc doesn't support Amsterdam yet
+  if (forkName === 'amsterdam') {
+    return 'osaka'
+  }
   if (
     forkName &&
     ['arrowGlacier', 'grayGlacier', 'merge', 'shanghai', 'cancun'].includes(
@@ -27,8 +35,6 @@ export const getTargetEvmVersion = (forkName: string | undefined) => {
     )
   ) {
     return 'london'
-  } else if (forkName === EOF_FORK_NAME) {
-    return 'prague'
   }
   return forkName
 }
@@ -57,6 +63,45 @@ function toHexString(number: string, byteSize: number): string {
   return parsedNumber.toString('hex', byteSize * 2)
 }
 
+// Assembles the operands of DUPN, SWAPN and EXCHANGE (EIP-8024) into their immediate byte
+const assembleEIP8024 = (parts: string[]): string | undefined => {
+  if (!['DUPN', 'SWAPN', 'EXCHANGE'].includes(parts[0])) {
+    return undefined
+  }
+  const operands = parts.slice(1).map((part) => {
+    if (!/^[0-9]+$/.test(part)) {
+      throw new Error(`Expect ${parts[0]} operands to be decimal numbers`)
+    }
+    return parseInt(part, 10)
+  })
+  if (parts[0] === 'DUPN' || parts[0] === 'SWAPN') {
+    if (operands.length !== 1) {
+      throw new Error(`Expect ${parts[0]} followed by one number, like DUPN 17`)
+    }
+    return encodeEIP8024SingleImmediate(operands[0])
+      .toString(16)
+      .padStart(2, '0')
+  }
+  if (operands.length !== 2) {
+    throw new Error(
+      'Expect EXCHANGE followed by two numbers, like EXCHANGE 2 3',
+    )
+  }
+  return encodeEIP8024PairImmediate(operands[0], operands[1])
+    .toString(16)
+    .padStart(2, '0')
+}
+
+// Disassembles the immediate byte of DUPN, SWAPN and EXCHANGE (EIP-8024)
+const disassembleEIP8024 = (name: string, immediate: string) => {
+  // A missing immediate at the end of the code reads as 0
+  const byte = parseInt(immediate || '00', 16)
+  if (name === 'EXCHANGE') {
+    return decodeEIP8024PairImmediate(byte).join(' ')
+  }
+  return decodeEIP8024SingleImmediate(byte).toString()
+}
+
 /**
  * Gets bytecode from mnemonic
  *
@@ -82,16 +127,18 @@ export const getBytecodeFromMnemonic = (
       continue
     }
 
-    if (line !== 'PUSH0' && line.startsWith('PUSH')) {
-      const parts = line.split(/\s+/)
+    const parts = line.split(/\s+/)
+    const code = opcodes.find((opcode: IReferenceItem) => {
+      return opcode.name === parts[0]
+    })
+    const eip8024Immediate = code ? assembleEIP8024(parts) : undefined
 
+    if (code && eip8024Immediate !== undefined) {
+      bytecode += code.opcodeOrAddress + eip8024Immediate
+    } else if (parts[0] !== 'PUSH0' && parts[0].startsWith('PUSH')) {
       if (parts.length !== 2) {
         throw new Error('Expect PUSH instruction followed by a number: ' + line)
       }
-
-      const code = opcodes.find((opcode: IReferenceItem) => {
-        return opcode.name === parts[0]
-      })
 
       if (typeof code === 'undefined') {
         throw new Error('Unknown mnemonic: ' + parts[0])
@@ -151,6 +198,11 @@ export const getBytecodeLinesFromInstructions = (
   }
 
   return instructions
-    .map((i) => `${i.name}${i.value ? ' 0x' + i.value : ''}`)
+    .map((i) => {
+      if (['DUPN', 'SWAPN', 'EXCHANGE'].includes(i.name)) {
+        return `${i.name} ${disassembleEIP8024(i.name, i.value || '')}`
+      }
+      return `${i.name}${i.value ? ' 0x' + i.value : ''}`
+    })
     .join('\n')
 }

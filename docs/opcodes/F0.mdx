@@ -26,7 +26,9 @@ Deployment can fail due to:
 
 Note that these failures only affect the return value and do not cause the calling context to revert (unlike the error cases below).
 
-Not allowed in EOFv1 code, code containing this instruction will fail validation.
+From the Amsterdam fork, sending a non-zero value emits a `Transfer(address,address,uint256)` log from `0xfffffffffffffffffffffffffffffffffffffffe` with the sender and recipient as topics and the amount as data ([EIP-7708](https://eips.ethereum.org/EIPS/eip-7708)). The log is discarded if the context reverts.
+
+The maximum initcode size is 131072 bytes and the maximum deployed code size is 65536 bytes (since Amsterdam fork, [EIP-7954](https://eips.ethereum.org/EIPS/eip-7954)); exceeding the deployed code limit makes deployment fail.
 
 ## Stack input
 
@@ -48,5 +50,5 @@ The state changes done by the current context are [reverted](#FD) in those cases
 
 - Not enough gas.
 - Not enough values on the stack.
-- The current execution context is from a [STATICCALL](/#FA) (since Byzantium fork) or an [EXTSTATICCALL](/#FB) (since EOF fork).
+- The current execution context is from a [STATICCALL](/#FA) (since Byzantium fork).
 - `size` is greater than the chain's maximum initcode size (since Shanghai fork).

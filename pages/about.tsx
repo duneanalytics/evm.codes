@@ -68,9 +68,13 @@ const AboutPage = () => {
           ) is a stack-based computer, responsible for the execution of smart
           contract instructions. All EVM instructions take their parameter from
           the stack, except for <RelativeLink to="#60" title="PUSHx" />, which
-          takes their parameters from the code. Each instruction has stack
-          inputs, the parameters that they may need, and stack outputs (their
-          return values). The list of these instructions, with their opcodes, is
+          takes their parameters from the code. From the Amsterdam fork,{' '}
+          <RelativeLink to="#E6" title="DUPN" />,{' '}
+          <RelativeLink to="#E7" title="SWAPN" />, and{' '}
+          <RelativeLink to="#E8" title="EXCHANGE" /> also take a one-byte
+          parameter from the code. Each instruction has stack inputs, the
+          parameters that they may need, and stack outputs (their return
+          values). The list of these instructions, with their opcodes, is
           accessible in our <RelativeLink title="reference" />.
         </div>
         <div className="pb-8">
@@ -127,7 +131,11 @@ const AboutPage = () => {
           incremented by one byte, to point to the following instruction, with
           some exceptions. For instance, the{' '}
           <RelativeLink to="#60" title="PUSHx" /> instruction is longer than a
-          single byte, and causes the PC to skip their parameter. The{' '}
+          single byte, and causes the PC to skip their parameter. From the
+          Amsterdam fork, <RelativeLink to="#E6" title="DUPN" />,{' '}
+          <RelativeLink to="#E7" title="SWAPN" />, and{' '}
+          <RelativeLink to="#E8" title="EXCHANGE" /> advance the PC past their
+          parameter byte in the same way. The{' '}
           <RelativeLink to="#56" title="JUMP" /> instruction does not increase
           the PC's value, instead, it modifies the program counter to a position
           specified by the top of the stack.{' '}
@@ -243,7 +251,23 @@ const AboutPage = () => {
               transaction cost. Again: calldata costs 4 gas per byte equal to 0,
               and 16 gas for the others (64 before the hardfork <b>Istanbul</b>
               ). This cost is paid from the transaction before any opcode or
-              transfer execution.
+              transfer execution. From the <b>Amsterdam</b> fork, the 21000 base
+              cost is split into 12000 gas for any transaction, 3000 gas to
+              access the recipient (unless it is the sender), and 6000 gas when
+              sending a non-zero value to another account. Contract creation
+              costs 12000 instead of 32000 gas, and creating an account adds
+              state gas.
+            </li>
+            <br></br>
+            <li>
+              <b>State Gas</b>: From the <b>Amsterdam</b> fork, operations that
+              grow the state charge state gas at 1530 gas per added byte (for
+              example, 64 bytes for a new storage slot and 120 bytes for a new
+              account). A transaction draws state gas first from a reservoir,
+              which starts with any part of its gas limit above 16,777,216, and
+              then from its remaining gas. State gas is returned when certain
+              changes are undone, such as when a storage slot created in the
+              same transaction is cleared or an account creation fails.
             </li>
             <br></br>
             <li>
@@ -498,15 +522,6 @@ const AboutPage = () => {
             className="underline"
           >
             The EVM Chapter in the Mastering Ethereum book
-          </a>
-          ,{' '}
-          <a
-            href="https://x.com/uttam_singhk/status/1830526179105001771"
-            target="_blank"
-            rel="noreferrer"
-            className="underline"
-          >
-            EOF (EVM Object Format): Full Guide
           </a>
         </p>
 

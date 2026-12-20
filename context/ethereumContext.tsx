@@ -11,6 +11,9 @@ import {
   getActivePrecompiles,
   InterpreterStep,
   createEVM,
+  isEIP8024PairImmediateValid,
+  isEIP8024SingleImmediateValid,
+  opcodeImmediateByteCount,
 } from '@ethereumjs/evm'
 import { TypedTransaction, TxData, createTx } from '@ethereumjs/tx'
 import {
@@ -33,12 +36,7 @@ import {
   ITransientStorage,
 } from 'types'
 
-import {
-  CURRENT_FORK,
-  EOF_ENABLED_FORK,
-  EOF_FORK_NAME,
-  FORKS_WITH_TIMESTAMPS,
-} from 'util/constants'
+import { CURRENT_FORK, FORKS_WITH_TIMESTAMPS } from 'util/constants'
 import {
   calculateOpcodeDynamicFee,
   calculatePrecompiledDynamicFee,
@@ -63,18 +61,32 @@ const privateKey = Buffer.from(
 const accountBalance = 18 // 1eth
 const accountAddress = createAddressFromPrivateKey(privateKey)
 const contractAddress = createContractAddress(accountAddress, 1n)
-const gasLimit = 0xffffffffffffn
+// Playground transaction and block gas limit: the per-transaction cap since
+// Osaka (EIP-7825). Since Amsterdam it caps only execution gas (EIP-8037), so
+// the playground's transactions never have a state gas reservoir.
+const gasLimit = 0x1000000n
 const postMergeHardforkNames: Array<string> = [
   'merge',
   'shanghai',
   'cancun',
   'prague',
   'osaka',
+  'amsterdam',
 ]
 export const prevrandaoDocName = '44_merge'
-const EOF_EIPS = [
-  663, 3540, 3670, 4200, 4750, 5450, 6206, 7069, 7480, 7620, 7692, 7698,
-]
+
+// DUPN, SWAPN and EXCHANGE (EIP-8024) reject some immediates, such as ones that look like JUMPDEST or PUSHn
+const hasValidImmediate = (opcode: number, immediate: string) => {
+  // A missing immediate at the end of the code reads as 0
+  const byte = parseInt(immediate || '00', 16)
+  if (opcode === 0xe6 || opcode === 0xe7) {
+    return isEIP8024SingleImmediateValid(byte)
+  }
+  if (opcode === 0xe8) {
+    return isEIP8024PairImmediateValid(byte)
+  }
+  return true
+}
 
 type ContextProps = {
   common: Common | undefined
@@ -197,11 +209,9 @@ export const EthereumProvider: React.FC<{ children: React.ReactNode }> = ({
    * Initializes the EVM instance.
    */
   const initVmInstance = async (fork?: string) => {
-    const forkName = fork == EOF_FORK_NAME ? EOF_ENABLED_FORK : fork
     common = new Common({
       chain: Mainnet,
-      hardfork: forkName || CURRENT_FORK,
-      eips: forkName === EOF_ENABLED_FORK ? EOF_EIPS : [],
+      hardfork: fork || CURRENT_FORK,
     })
 
     vm = await createVM({ common })
@@ -278,7 +288,7 @@ export const EthereumProvider: React.FC<{ children: React.ReactNode }> = ({
       nonce: account?.nonce,
     }
 
-    return createTx(txData).sign(privateKey)
+    return createTx(txData, { common }).sign(privateKey)
   }
 
   /**
@@ -304,8 +314,16 @@ export const EthereumProvider: React.FC<{ children: React.ReactNode }> = ({
           id,
           name: 'INVALID',
         })
-      } else if (opcode.name === 'PUSH') {
-        const count = parseInt(opcode.fullName.slice(4), 10) * 2
+      } else if (
+        !hasValidImmediate(instruction, byteCode.slice(i + 2, i + 4))
+      ) {
+        // EIP-8024: the byte after an invalid immediate is decoded on its own
+        instructions.push({
+          id,
+          name: 'INVALID',
+        })
+      } else if (opcodeImmediateByteCount(instruction) > 0) {
+        const count = opcodeImmediateByteCount(instruction) * 2
         instructions.push({
           id,
           name: opcode.fullName,
@@ -489,11 +507,6 @@ export const EthereumProvider: React.FC<{ children: React.ReactNode }> = ({
           currentForkFound = true
         }
       }
-    })
-
-    forks.push({
-      name: EOF_FORK_NAME,
-      block: 1710338135,
     })
 
     setForks(forks)

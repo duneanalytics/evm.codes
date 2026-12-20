@@ -1,0 +1,18 @@
+## Gas
+
+```
+minimum_word_size = (size + 31) / 32
+init_code_cost = {gasPrices|initCodeWordCost} * minimum_word_size
+code_deposit_cost = {gasPrices|codeDepositHashWordGas} * ((deployed_code_size + 31) / 32)
+state_gas = deployed_code_size * {gasPrices|costPerStateByte}
+if the new address is empty (no balance)
+    state_gas += {gasPrices|stateBytesPerNewAccount} * {gasPrices|costPerStateByte}
+
+static_gas = {gasPrices|create}
+dynamic_gas = init_code_cost + memory_expansion_cost + deployment_code_execution_cost + code_deposit_cost + state_gas
+```
+
+The `deployment_code_execution_cost` is the cost of running the initialisation code. `init_code_cost` covers jumpdest analysis, `code_deposit_cost` hashes the deployed code, and `state_gas` charges [state gas](/about) for the deployed code and new account ([EIP-8037](https://eips.ethereum.org/EIPS/eip-8037)).
+The memory expansion cost explanation can be found [here](/about).
+
+The new contract address is added to the warm addresses. See section [access sets](/about).

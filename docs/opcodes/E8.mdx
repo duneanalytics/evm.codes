@@ -1,22 +1,57 @@
 ---
-fork: EOF
+fork: Amsterdam
 group: Exchange Operations
 ---
 
 *Index 1 is top of the stack. See [PUSH](/#60).*
 
+## Notes
+
+Swaps the `(n+1)`th and `(m+1)`th stack items without moving the top item, for `1 <= n < m` and `n + m <= 30` ([EIP-8024](https://eips.ethereum.org/EIPS/eip-8024)). Equivalent to `SWAPn SWAPm SWAPn`, reaching up to the 30th item. The byte after the opcode encodes `n` and `m`; values `0x52`–`0x7F` are invalid, and all others map as:
+
+```
+k = immediate XOR 0x8F
+q = k / 16
+r = k % 16
+if q < r
+    n, m = q + 1, r + 1
+else
+    n, m = r + 1, 29 - q
+```
+
+For example, `E88E` is `EXCHANGE 1 2`, `E89D` is `EXCHANGE 2 3`, and `E82F` is `EXCHANGE 1 19` (in the playground, write `EXCHANGE 1 2`). At the end of code, the missing immediate reads as 0 (`EXCHANGE 9 16`).
+
 ## Immediate argument
 
-0. `imm`: 1 byte containing indices of stack items to swap. Given `n = imm >> 4 + 1`, `m = imm & 0x0F + 1`, `n + 1`th stack item is swapped with `n + m + 1`th.
+0. `immediate`: 1 byte encoding `n` and `m`.
+
+## Stack input
+
+0. <StackLabel label="⋮" />
+1. <StackLabel label="n+1." />`a`: value to swap.
+2. <StackLabel label="⋮" />
+3. <StackLabel label="m+1." />`b`: value to swap.
+
+## Stack output
+
+0. <StackLabel label="⋮" />
+1. <StackLabel label="n+1." />`b`: swapped value.
+2. <StackLabel label="⋮" />
+3. <StackLabel label="m+1." />`a`: swapped value.
 
 ## Example
 
-`E800` will swap the 2nd and 3rd stack item, `E8FF` will swap the 17th and 33rd stack item.
+| * | Input | Output |
+|--:|------:|-------:|
+| `1` | `2` | `2` |
+| `2` | `1` | `0` |
+| `3` | `0` | `1` |
 
-*TBD: Reproduce in playground*
+[Reproduce in playground](/playground?fork=amsterdam&unit=Wei&codeType=Mnemonic&code='~0z~1z~2zz%2F%2F%20Swap%20the%202nyany3ryitemszEXCHANGE%20x2'~PUSHxz%5Cnyd%20x1%20%01xyz~_).
 
 ## Error cases
 
 The state changes done by the current context are [reverted](#FD) in those cases:
 - Not enough gas.
-- Execution in a legacy (non-EOF) context.
+- Immediate in `0x52`–`0x7F`.
+- Not enough values on the stack (fewer than `m+1`).

@@ -9,11 +9,9 @@ group: Environmental Information
 
 For out of bound bytes, 0s will be copied.
 
-Not allowed in EOFv1 code, code containing this instruction will fail validation.
-
 ## Stack input
 
-0. `address`: 20-byte address of the contract to query. If `address` points to an EOF contract, result is as if its code was `EF00`.
+0. `address`: 20-byte address of the contract to query.
 1. `destOffset`: byte offset in the [memory](/about) where the result will be copied.
 2. `offset`: byte offset in the [code](/about) to copy.
 3. `size`: byte size to copy.

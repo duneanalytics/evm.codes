@@ -38,9 +38,31 @@ export const OL: React.FC<Props> = ({ children }) => (
   <ol className="list-decimal mb-4">{children}</ol>
 )
 
-export const LI: React.FC<Props> = ({ children }) => (
-  <li className="ml-6">{children}</li>
-)
+// Replaces the number of the list item it starts, as in `n + 1.` or `⋮`
+export const StackLabel: React.FC<{ label: string }> = () => null
+
+export const LI: React.FC<Props> = ({ children }) => {
+  const items = React.Children.toArray(children).filter(
+    (child) => typeof child !== 'string' || child.trim() !== '',
+  )
+  const [first, ...rest] = items
+  if (
+    React.isValidElement<{ label: string }>(first) &&
+    first.type === StackLabel
+  ) {
+    return (
+      // A zero-width box that overflows left, like a list number; not
+      // positioned, so it stays under the sticky table header
+      <li className="ml-6 list-none flex">
+        <span className="w-0 flex justify-end">
+          <span className="pr-1 whitespace-nowrap">{first.props.label}</span>
+        </span>
+        <span>{rest.length > 0 ? rest : '\u00a0'}</span>
+      </li>
+    )
+  }
+  return <li className="ml-6">{children}</li>
+}
 
 export const Table: React.FC<Props> = ({ children }) => (
   <table className="table-auto mb-4">{children}</table>
