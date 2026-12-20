@@ -16,6 +16,7 @@ interface CreateInputs {
   memorySize: string
   deployedSize: string
   executionCost: string
+  empty?: string
 }
 
 interface CallInputs {
@@ -28,25 +29,6 @@ interface CallInputs {
   value?: string
   empty?: string
   cold?: string
-}
-
-interface EofCreateInputs {
-  offset: string
-  size: string
-  memorySize: string
-  containerSize: string
-  deployedSize: string
-  executionCost: string
-}
-
-interface ExtCallInputs {
-  offset: string
-  size: string
-  memorySize: string
-  value?: string
-  empty?: string
-  cold?: string
-  executionCost: string
 }
 
 interface AddressAccessInputs {
@@ -126,6 +108,39 @@ function addressAccessCost(common: Common, inputs: AddressAccessInputs): BN {
   }
 }
 
+// State gas (EIP-8037): bytes of new state times the cost per state byte
+function stateGas(common: Common, bytesParam: string): BN {
+  if (!common.isActivatedEIP(8037)) {
+    return new BN(0)
+  }
+  return new BN(
+    Number(common.param(bytesParam) * common.param('costPerStateByte')),
+  )
+}
+
+// SSTORE since Amsterdam (EIP-8037 and EIP-8038), including the access cost
+function sstoreCostEIP8038(common: Common, inputs: SstoreInputs): BN {
+  const result = new BN(
+    Number(
+      getCommonParam(
+        common,
+        'gasPrices',
+        inputs.cold === '1' ? 'coldsload' : 'warmstorageread',
+      ),
+    ),
+  )
+  if (
+    inputs.currentValue === inputs.originalValue &&
+    inputs.newValue !== inputs.currentValue
+  ) {
+    result.iaddn(Number(getCommonParam(common, 'gasPrices', 'storageWriteGas')))
+    if (inputs.originalValue === '0') {
+      result.iadd(stateGas(common, 'stateBytesPerStorageSet'))
+    }
+  }
+  return result
+}
+
 function sstoreCost(common: Common, inputs: SstoreInputs): BN {
   if (common.hardfork() === 'constantinople') {
     if (inputs.newValue === inputs.currentValue) {
@@ -192,6 +207,24 @@ function createCost(common: Common, inputs: CreateInputs): BN {
   const depositCost = new BN(inputs.deployedSize).imuln(
     Number(getCommonParam(common, 'gasPrices', 'createData')),
   )
+  if (common.isActivatedEIP(8037)) {
+    // Hash the deployed code, store its bytes and create the new account
+    depositCost
+      .iadd(
+        toWordSize(new BN(inputs.deployedSize)).imuln(
+          Number(getCommonParam(common, 'gasPrices', 'codeDepositHashWordGas')),
+        ),
+      )
+      .iadd(
+        new BN(inputs.deployedSize).imuln(
+          Number(getCommonParam(common, 'gasPrices', 'costPerStateByte')),
+        ),
+      )
+    // An address that already holds a balance isn't a new account
+    if (inputs.empty === '1') {
+      depositCost.iadd(stateGas(common, 'stateBytesPerNewAccount'))
+    }
+  }
 
   const result = expansionCost
     .iadd(depositCost)
@@ -246,6 +279,7 @@ function callCost(common: Common, inputs: CallInputs): BN {
       result.iadd(
         new BN(Number(getCommonParam(common, 'gasPrices', 'callNewAccount'))),
       )
+      result.iadd(stateGas(common, 'stateBytesPerNewAccount'))
     }
   } else if (inputs.empty === '1') {
     result.iadd(
@@ -256,62 +290,6 @@ function callCost(common: Common, inputs: CallInputs): BN {
   if (common.gteHardfork('berlin')) {
     result.iadd(addressAccessCost(common, inputs))
   }
-
-  return result
-}
-
-const eofCreateCost = (common: Common, inputs: EofCreateInputs): BN => {
-  const expansionCost = memoryExtensionCost(
-    new BN(inputs.offset),
-    new BN(inputs.size),
-    new BN(inputs.memorySize),
-    common,
-  )
-
-  const keccak256WordCost = new BN(
-    Number(getCommonParam(common, 'gasPrices', 'keccak256WordGas')),
-  )
-  const hashingCost = keccak256WordCost.mul(
-    toWordSize(new BN(inputs.containerSize)),
-  )
-
-  const depositCost = new BN(inputs.deployedSize).imuln(
-    Number(getCommonParam(common, 'gasPrices', 'createDataGas')),
-  )
-
-  const result = expansionCost
-    .iadd(hashingCost)
-    .iadd(new BN(inputs.executionCost))
-    .iadd(depositCost)
-
-  return result
-}
-
-const extCallCost = (common: Common, inputs: ExtCallInputs): BN => {
-  const result = memoryExtensionCost(
-    new BN(inputs.offset),
-    new BN(inputs.size),
-    new BN(inputs.memorySize),
-    common,
-  )
-
-  if (typeof inputs.value !== 'undefined' && inputs.value !== '0') {
-    result.iaddn(
-      Number(getCommonParam(common, 'gasPrices', 'callValueTransferGas')),
-    )
-  }
-
-  if (common.gteHardfork('berlin')) {
-    result.iadd(addressAccessCost(common, inputs))
-  }
-
-  if (inputs.empty === '1' && inputs.value !== '0') {
-    result.iadd(
-      new BN(Number(getCommonParam(common, 'gasPrices', 'callNewAccountGas'))),
-    )
-  }
-
-  result.iadd(new BN(inputs.executionCost))
 
   return result
 }
@@ -336,7 +314,31 @@ export const calculateDynamicRefund = (
   let result = null
   switch (opcode.opcodeOrAddress) {
     case '55': {
-      if (common.hardfork() === 'constantinople') {
+      if (common.isActivatedEIP(8038)) {
+        // EIP-8038; restoring a slot created in this transaction refills its
+        // state gas directly, outside the refund counter
+        result = new BN(0)
+        if (inputs.newValue !== inputs.currentValue) {
+          const clearRefund = Number(
+            getCommonParam(common, 'gasPrices', 'refundStorageClearGas'),
+          )
+          if (inputs.originalValue !== '0') {
+            if (inputs.currentValue === '0') {
+              result.isubn(clearRefund)
+            } else if (inputs.newValue === '0') {
+              result.iaddn(clearRefund)
+            }
+          }
+          if (
+            inputs.newValue === inputs.originalValue &&
+            inputs.currentValue !== inputs.originalValue
+          ) {
+            result.iaddn(
+              Number(getCommonParam(common, 'gasPrices', 'storageWriteGas')),
+            )
+          }
+        }
+      } else if (common.hardfork() === 'constantinople') {
         if (inputs.newValue === inputs.currentValue) {
           result = new BN(0)
         } else if (inputs.currentValue === inputs.originalValue) {
@@ -546,6 +548,12 @@ export const calculateOpcodeDynamicFee = (
       } else {
         result = new BN(0)
       }
+      // EIP-8038: reading the code costs one more warm access
+      if (opcode.opcodeOrAddress === '3b' && common.isActivatedEIP(8038)) {
+        result.iaddn(
+          Number(getCommonParam(common, 'gasPrices', 'warmstorageread')),
+        )
+      }
       break
     }
     case '37':
@@ -559,6 +567,12 @@ export const calculateOpcodeDynamicFee = (
 
       if (common.gteHardfork('berlin')) {
         result.iadd(addressAccessCost(common, inputs))
+      }
+      // EIP-8038: reading the code costs one more warm access
+      if (common.isActivatedEIP(8038)) {
+        result.iaddn(
+          Number(getCommonParam(common, 'gasPrices', 'warmstorageread')),
+        )
       }
       break
     }
@@ -600,6 +614,10 @@ export const calculateOpcodeDynamicFee = (
       break
     }
     case '55': {
+      if (common.isActivatedEIP(8038)) {
+        result = sstoreCostEIP8038(common, inputs)
+        break
+      }
       result = sstoreCost(common, inputs)
 
       if (common.gteHardfork('berlin') && inputs.cold === '1') {
@@ -646,23 +664,6 @@ export const calculateOpcodeDynamicFee = (
         )
       break
     }
-    case 'd3': {
-      result = memoryCostCopy(inputs, 'datacopyGas', common)
-      break
-    }
-    case 'ec': {
-      result = eofCreateCost(common, inputs)
-      break
-    }
-    case 'ee': {
-      result = memoryExtensionCost(
-        new BN(inputs.auxDataOffset),
-        new BN(inputs.auxDataSize),
-        new BN(inputs.memorySize),
-        common,
-      )
-      break
-    }
     case 'f0': {
       result = createCost(common, inputs)
       break
@@ -672,12 +673,6 @@ export const calculateOpcodeDynamicFee = (
     case 'f4':
     case 'fa': {
       result = callCost(common, inputs)
-      break
-    }
-    case 'f8':
-    case 'f9':
-    case 'fb': {
-      result = extCallCost(common, inputs)
       break
     }
     case 'f3':
@@ -712,6 +707,13 @@ export const calculateOpcodeDynamicFee = (
         result = new BN(
           Number(getCommonParam(common, 'gasPrices', 'callNewAccount')),
         )
+        if (common.isActivatedEIP(8037)) {
+          result
+            .iaddn(
+              Number(getCommonParam(common, 'gasPrices', 'accountWriteGas')),
+            )
+            .iadd(stateGas(common, 'stateBytesPerNewAccount'))
+        }
       } else {
         result = new BN(0)
       }
@@ -1070,6 +1072,9 @@ const getCommonParam = (
     ecPairingWord: 'bn254PairingWordGas',
     modexpGquaddivisor: 'modexpGquaddivisorGas',
     kzgPointEvaluationGasPrecompilePrice: 'kzgPointEvaluationPrecompileGas',
+    costPerStateByte: 'costPerStateByte',
+    stateBytesPerNewAccount: 'stateBytesPerNewAccount',
+    stateBytesPerStorageSet: 'stateBytesPerStorageSet',
   }
 
   if (specialCases[name]) {

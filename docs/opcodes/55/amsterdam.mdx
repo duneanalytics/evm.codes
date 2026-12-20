@@ -1,0 +1,35 @@
+## Gas
+
+### Definitions:
+- **value**: value from the stack input.
+- **current_value**: current value of the storage slot.
+- **original_value**: value of the storage slot before the current transaction.
+
+```
+access_cost = {gasPrices|coldsload} if the slot is cold, else {gasPrices|warmstorageread}
+
+static_gas = {gasPrices|sstore}
+dynamic_gas = access_cost
+
+if value != current_value and current_value == original_value
+    dynamic_gas += {gasPrices|storageWriteGas}
+    if original_value == 0
+        state_gas = {gasPrices|stateBytesPerStorageSet} * {gasPrices|costPerStateByte}
+```
+
+The access cost applies on every `SSTORE` (see [access sets](/about)), and the write cost applies whenever a slot leaves its original value, including after restoration ([EIP-8038](https://eips.ethereum.org/EIPS/eip-8038)). Creating a slot also costs [state gas](/about) for {gasPrices|stateBytesPerStorageSet} bytes at {gasPrices|costPerStateByte} gas per byte ([EIP-8037](https://eips.ethereum.org/EIPS/eip-8037)). The operation fails if remaining gas is at most {gasPrices|callStipend} or less than `access_cost` before reading the slot.
+
+## Gas refunds
+
+```
+if value != current_value
+    if original_value != 0
+        if current_value == 0
+            gas_refunds -= {gasPrices|refundStorageClearGas}
+        else if value == 0
+            gas_refunds += {gasPrices|refundStorageClearGas}
+    if value == original_value and current_value != original_value
+        gas_refunds += {gasPrices|storageWriteGas}
+```
+
+Clearing a slot created in the same transaction immediately returns its state gas, separate from [gas refunds](/about) and outside the refund cap.

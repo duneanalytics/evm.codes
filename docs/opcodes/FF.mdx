@@ -9,7 +9,9 @@ group: System operations
 From cancun behavior: send all Ether in the account to the target.
 If executed in the same transaction a contract was created, or pre-Cancun, the current account is registered to be destroyed, and will be at the end of the current transaction. The transfer of the current balance to the given account cannot fail. In particular, the destination account code (if any) is not executed, or, if the account does not exist, the balance is still added to the given address.
 
-Not allowed in EOFv1 code, code containing this instruction will fail validation.
+From the Amsterdam fork, a contract created and self-destructed in the same transaction keeps any balance it holds at the end of the transaction instead of burning it, whether sent to itself or received afterwards ([EIP-8246](https://eips.ethereum.org/EIPS/eip-8246)). Its code, storage, and nonce are still cleared, and the account is deleted only if its balance is 0.
+
+Sending a non-zero balance to another account emits a `Transfer(address,address,uint256)` log from `0xfffffffffffffffffffffffffffffffffffffffe` with the sender and recipient as topics and the amount as data (since Amsterdam fork, [EIP-7708](https://eips.ethereum.org/EIPS/eip-7708)). The log is discarded if the context reverts.
 
 ## Stack input
 
@@ -24,4 +26,4 @@ Not allowed in EOFv1 code, code containing this instruction will fail validation
 The state changes done by the current context are [reverted](#FD) in those cases:
 - Not enough gas.
 - Not enough values on the stack.
-- The current execution context is from a [STATICCALL](/#FA) (since Byzantium fork) or an [EXTSTATICCALL](/#FB) (since EOF fork).
+- The current execution context is from a [STATICCALL](/#FA) (since Byzantium fork).

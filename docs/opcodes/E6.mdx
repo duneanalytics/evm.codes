@@ -1,20 +1,44 @@
 ---
-fork: EOF 
-group: Exchange Operations
+fork: Amsterdam
+group: Duplication Operations
 ---
 
 *Index 1 is top of the stack. See [PUSH](/#60).*
 
-## Immediate argument 
+## Notes
 
-0. `stack_index`: index of item to duplicate at top of the stack
+Duplicates the `n`th stack item for `n` from 17 to 235, extending [DUP1](/#80)–[DUP16](/#8F) ([EIP-8024](https://eips.ethereum.org/EIPS/eip-8024)). The byte after the opcode encodes `n`; values `0x5B`–`0x7F` are invalid, and all others map as:
+
+```
+n = (immediate + 145) % 256
+immediate = (n + 111) % 256
+```
+
+For example, `E680` is `DUPN 17` and `E6FF` is `DUPN 144` (in the playground, write `DUPN 17`). At the end of code, the missing immediate reads as 0 (`DUPN 145`).
+
+## Immediate argument
+
+0. `immediate`: 1 byte encoding `n`.
+
+## Stack input
+
+0. <StackLabel label="⋮" />
+1. <StackLabel label="n." />`value`: value to duplicate.
+
+## Stack output
+
+0. `value`: duplicated value.
+1. <StackLabel label="⋮" />
+2. <StackLabel label="n+1." />`value`: original value.
 
 ## Example
 
-*TBD: Reproduce in playground*
+[Reproduce in playground](/playground?fork=amsterdam&unit=Wei&codeType=Mnemonic&code='xSet%20upy7%20stackjs%2C%20thqbottom%20onevsrr%200wwwwwzzxDuplicatqthey7thjgNy7'~g1z%5Cny%201x%2F%2F%20w~~~v%20iryzPUSH1qe%20jvtemgzDUP%01gjqrvwxyz~_).
 
 ## Error cases
 
 The state changes done by the current context are [reverted](#FD) in those cases:
 - Not enough gas.
-- Execution in a legacy (non-EOF) context.
+- Immediate in `0x5B`–`0x7F`.
+- Not enough values on the stack (fewer than `n`).
+- Stack overflow.

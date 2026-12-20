@@ -13,16 +13,6 @@ overrides:
   source-map-js@<1.2.2: ^1.2.2
   postcss-selector-parser@<6.1.5: ^6.1.5
   minimatch@>=7 <11.0.1: ^11.0.1
-  '@ethereumjs/binarytree': 10.1.0
-  '@ethereumjs/block': 10.1.0
-  '@ethereumjs/common': 10.1.0
-  '@ethereumjs/evm': 10.1.0
-  '@ethereumjs/mpt': 10.1.0
-  '@ethereumjs/rlp': 10.1.0
-  '@ethereumjs/statemanager': 10.1.0
-  '@ethereumjs/tx': 10.1.0
-  '@ethereumjs/util': 10.1.0
-  '@ethereumjs/vm': 10.1.0
 
 importers:
 
@@ -38,23 +28,23 @@ importers:
         specifier: ^11.11.0
         version: 11.14.1(@emotion/react@11.14.0(@types/react@18.3.31)(react@18.3.1))(@types/react@18.3.31)(react@18.3.1)
       '@ethereumjs/block':
-        specifier: 10.1.0
-        version: 10.1.0
+        specifier: ^10.2.0
+        version: 10.2.0
       '@ethereumjs/common':
-        specifier: 10.1.0
-        version: 10.1.0
+        specifier: ^10.2.0
+        version: 10.2.0
       '@ethereumjs/evm':
-        specifier: 10.1.0
-        version: 10.1.0
+        specifier: ^10.2.0
+        version: 10.2.0
       '@ethereumjs/tx':
-        specifier: 10.1.0
-        version: 10.1.0
+        specifier: ^10.2.0
+        version: 10.2.0
       '@ethereumjs/util':
-        specifier: 10.1.0
-        version: 10.1.0
+        specifier: ^10.2.0
+        version: 10.2.0
       '@ethereumjs/vm':
-        specifier: 10.1.0
-        version: 10.1.0
+        specifier: ^10.2.0
+        version: 10.2.0
       '@kunigi/string-compression':
         specifier: 1.0.2
         version: 1.0.2
@@ -867,44 +857,46 @@ packages:
     resolution: {integrity: sha512-d9zaMRSTIKDLhctzH12MtXvJKSSUhaHcjV+2Z+GK+EEY7XKpP5yR4x+N3TAcHTcu963nIr+TMcCb4DBCYX1z6Q==}
     engines: {node: ^12.22.0 || ^14.17.0 || >=16.0.0}
 
-  '@ethereumjs/binarytree@10.1.0':
-    resolution: {integrity: sha512-54n24oYJqgDk6DtXVjjGohjQCFCDgcvI2+AeNGRZcsQuz6yE2HYvxWq8VrAAcR8ja/gNc9eVYL51DvU93qK8Eg==}
-    engines: {node: '>=18'}
+  '@ethereumjs/binarytree@10.2.0':
+    resolution: {integrity: sha512-yX/0OCTQ8psclrkCia/BOd0bznMoPH2FJRjtfqNmNYX4JQCb+qOM8EbJHBQfSXqjSKOU+xd8QUlWgO8+xXP6Gw==}
+    engines: {node: '>=22'}
 
-  '@ethereumjs/block@10.1.0':
-    resolution: {integrity: sha512-W2GR/ejYn/idfX4fxQ2DRbrbOF5U04Q2wDiMuxtvnOr8zdVCBSlVYCC348N73ufkrqY5ltTlEUZYWLWWobcS/Q==}
-    engines: {node: '>=18'}
+  '@ethereumjs/block@10.2.0':
+    resolution: {integrity: sha512-I8lgoRVSNvBTxM5JPbkkicVb8TCMxrAyrs6Hl9cHnZ+4nLG3Wq/x2V7bYBjVmpR4HT7yDtXfKhwwZ6uxcNaK1w==}
+    engines: {node: '>=22'}
 
-  '@ethereumjs/common@10.1.0':
-    resolution: {integrity: sha512-zIHCy0i2LFmMDp+QkENyoPGxcoD3QzeNVhx6/vE4nJk4uWGNXzO8xJ2UC4gtGW4UJTAOXja8Z1yZMVeRc2/+Ew==}
+  '@ethereumjs/common@10.2.0':
+    resolution: {integrity: sha512-VXFAQdQem25sQbaIMpfFPqay8FRYQJoRnekpKIsSrN3mLDtTAt7L+PRttmNmxffwwp8QO8OOLeJfCw2VHuJ2jw==}
+    engines: {node: '>=22'}
 
-  '@ethereumjs/evm@10.1.0':
-    resolution: {integrity: sha512-RD6tjysXEWPfyBHmMxsg3s3T2JdbPVYvsDDDUR0laFaHWtHMnOeW/EIZ5njUx75nG+i72w34Sh6NhhkpkhMGDg==}
-    engines: {node: '>=18'}
+  '@ethereumjs/evm@10.2.0':
+    resolution: {integrity: sha512-PM8zOMXmDchScObPil9cOs0rUqkdakxVr2WmoC8zmXMh1qd534koL9KSCvFL6E7NPiwHaAtHn236z8ohcuGgQg==}
+    engines: {node: '>=22'}
 
-  '@ethereumjs/mpt@10.1.0':
-    resolution: {integrity: sha512-gWxx8n1OB2Js3EFWNeSdsUdYvw1P5WvdKxHmeq+giO03mt5fGRbuSh3ruXzreG4JRugpNSW6Dwqk+StVwjrQ4Q==}
-    engines: {node: '>=18'}
+  '@ethereumjs/mpt@10.2.0':
+    resolution: {integrity: sha512-0kyS4PxlufT6QP/Ikp4S5gwo3ajR1JCfJj8gV8m2CnH5JuZuVj6nNxQrqBlJ7IUYbhQf6yUBf10PIVA+CjQhzQ==}
+    engines: {node: '>=22'}
 
-  '@ethereumjs/rlp@10.1.0':
-    resolution: {integrity: sha512-r67BJbwilammAqYI4B5okA66cNdTlFzeWxPNJOolKV52ZS/flo0tUBf4x4gxWXBgh48OgsdFV1Qp5pRoSe8IhQ==}
-    engines: {node: '>=18'}
+  '@ethereumjs/rlp@10.2.0':
+    resolution: {integrity: sha512-32OQHyAxYg3/MepqppKycSoSZfbtwYtjTQk5yF2XCuEioD6IdvjBxvvpcXZFhYdNLc2wCfzOPtNqJogf0xA5KQ==}
+    engines: {node: '>=22'}
     hasBin: true
 
-  '@ethereumjs/statemanager@10.1.0':
-    resolution: {integrity: sha512-n4AB8olDocXtq/V6SClbZ5zEDfJL7cw3MmkGUb/MVQwJBgYZ143oll4UfGaK7jWQfF5Gth68KEJZQay5Hh3h6g==}
+  '@ethereumjs/statemanager@10.2.0':
+    resolution: {integrity: sha512-QSkHICsJtx4QmfsE6L0hpioJjhMA/xKIwNhKBkzcG5BHxig0VLuhxEfzWRBxnvbW1ThzwC8JhBPhZZ4rakJWyQ==}
+    engines: {node: '>=22'}
 
-  '@ethereumjs/tx@10.1.0':
-    resolution: {integrity: sha512-svG6pyzUZDpunafszf2BaolA6Izuvo8ZTIETIegpKxAXYudV1hmzPQDdSI+d8nHCFyQfEFbQ6tfUq95lNArmmg==}
-    engines: {node: '>=18'}
+  '@ethereumjs/tx@10.2.0':
+    resolution: {integrity: sha512-FKlrPYOdf0gnJRj+z3mQEV86a1ctopDNfJTH1952N2ZqTUHJ7erOaYP/acKGmSxvCHlW7M/xqIt/fRcOF7JLjQ==}
+    engines: {node: '>=22'}
 
-  '@ethereumjs/util@10.1.0':
-    resolution: {integrity: sha512-GGTCkRu1kWXbz2JoUnIYtJBOoA9T5akzsYa91Bh+DZQ3Cj4qXj3hkNU0Rx6wZlbcmkmhQfrjZfVt52eJO/y2nA==}
-    engines: {node: '>=18'}
+  '@ethereumjs/util@10.2.0':
+    resolution: {integrity: sha512-o/WcmOirz3zKZhfKjt5t0iQ2GbvxTLF5AlHgXowaxzC34myMvX9fvTVjGD5hR/L2nWWKSqc+cREmk3ko1/EZVA==}
+    engines: {node: '>=22'}
 
-  '@ethereumjs/vm@10.1.0':
-    resolution: {integrity: sha512-5OxHK4hdccDeSiBeSZj8WITl9uB6NbXA6/yf2wAPoflVxZKzOM5h6ssFrOAhz2faD130UoU62pnT23WClgrXSQ==}
-    engines: {node: '>=18'}
+  '@ethereumjs/vm@10.2.0':
+    resolution: {integrity: sha512-8alM2HW8ZYzY5X1cHiguoxg/W83OXXAgmoeg87SzmYTj3ISIiCJZCVu4ZZ4VNv6eD+HPr/YKM2xlxoEA2pwClg==}
+    engines: {node: '>=22'}
 
   '@floating-ui/core@1.8.0':
     resolution: {integrity: sha512-0CIZ5itps/8x7BG8dEIhs53BvCUH2PCoogtakwRTut+Arm58sJooJ0AuZhLw2HJYIR5cMLNPBSS728sPho2khQ==}
@@ -1333,17 +1325,21 @@ packages:
     resolution: {integrity: sha512-2I0gnIVPtfnMw9ee9h1dJG7tp81+8Ob3OJb3Mv37rx5L40/b0i7djjCVvGOVqc9AEIQyvyu1i6ypKdFw8R8gQw==}
     engines: {node: ^14.21.3 || >=16}
 
-  '@noble/curves@1.9.0':
-    resolution: {integrity: sha512-7YDlXiNMdO1YZeH6t/kvopHHbIZzlxrCV9WLqCY6QhcXOoXiNCMDqJIglZ9Yjx5+w7Dz30TITFrlTjnRg7sKEg==}
-    engines: {node: ^14.21.3 || >=16}
-
   '@noble/curves@1.9.1':
     resolution: {integrity: sha512-k11yZxZg+t+gWvBbIswW0yoJlu8cHOC7dhunwOzoWH/mXGBiYyR4YY6hAEK/3EUs4UpB8la1RfdRpeGsFHkWsA==}
     engines: {node: ^14.21.3 || >=16}
 
+  '@noble/curves@2.5.1':
+    resolution: {integrity: sha512-1FShlPp+nntgIrpGmAShGLiF/hOJGFV7oP99Wckc1VQEXnt9NURZQqXwdAe9f/1lC3tbYs30ca3tiGI/Kg0wdQ==}
+    engines: {node: '>= 20.19.0'}
+
   '@noble/hashes@1.8.0':
     resolution: {integrity: sha512-jCs9ldd7NwzpgXDIf6P3+NrHh9/sD6CQdxHyjQI+h/6rDNo88ypBxxz45UDuZHz9r3tNz7N/VInSVoVdtXEI4A==}
     engines: {node: ^14.21.3 || >=16}
+
+  '@noble/hashes@2.5.1':
+    resolution: {integrity: sha512-mhnBGOEFngMqupzVZ3fN0kiDrb5SMM9mXnG3FE4FlUSR+wRlaUr1P5GGvTc7aaiZfW5ZtDwPMILuy7IyNpIE4g==}
+    engines: {node: '>= 20.19.0'}
 
   '@nodelib/fs.scandir@2.1.5':
     resolution: {integrity: sha512-vq24Bq3ym5HEQm2NKCr3yXDwjc7vTsEThRDnkp2DK9p1uqLR+DHurm/NOTo0KG7HYHU7eppKZj3MyqYuMBf62g==}
@@ -2437,10 +2433,6 @@ packages:
   esutils@2.0.3:
     resolution: {integrity: sha512-kVscqXk4OCp68SZ0dkgEKVi6/8ij300KBWTJq32P/dYeWTSwK41WyTxalN1eRmA5Z9UU/LX9D7FWSmV9SAYx6g==}
     engines: {node: '>=0.10.0'}
-
-  ethereum-cryptography@3.2.0:
-    resolution: {integrity: sha512-Urr5YVsalH+Jo0sYkTkv1MyI9bLYZwW8BENZCeE1QYaTHETEYx0Nv/SVsWkSqpYrzweg6d8KMY1wTjH/1m/BIg==}
-    engines: {node: ^14.21.3 || >=16, npm: '>=9'}
 
   event-target-shim@5.0.1:
     resolution: {integrity: sha512-i/2XbnSz/uxRCU6+NdVJgKWDTM427+MqYbkQzD321DuCQJUqOuJKIA0IM2+W2xtYHdKOmZ4dR6fExsd4SXL+WQ==}
@@ -5152,97 +5144,97 @@ snapshots:
 
   '@eslint/js@8.57.1': {}
 
-  '@ethereumjs/binarytree@10.1.0':
+  '@ethereumjs/binarytree@10.2.0':
     dependencies:
-      '@ethereumjs/rlp': 10.1.0
-      '@ethereumjs/util': 10.1.0
-      '@noble/hashes': 1.8.0
+      '@ethereumjs/rlp': 10.2.0
+      '@ethereumjs/util': 10.2.0
+      '@noble/hashes': 2.5.1
       debug: 4.4.3
-      ethereum-cryptography: 3.2.0
       lru-cache: 11.0.2
     transitivePeerDependencies:
       - supports-color
 
-  '@ethereumjs/block@10.1.0':
+  '@ethereumjs/block@10.2.0':
     dependencies:
-      '@ethereumjs/common': 10.1.0
-      '@ethereumjs/mpt': 10.1.0
-      '@ethereumjs/rlp': 10.1.0
-      '@ethereumjs/tx': 10.1.0
-      '@ethereumjs/util': 10.1.0
-      ethereum-cryptography: 3.2.0
+      '@ethereumjs/common': 10.2.0
+      '@ethereumjs/mpt': 10.2.0
+      '@ethereumjs/rlp': 10.2.0
+      '@ethereumjs/tx': 10.2.0
+      '@ethereumjs/util': 10.2.0
+      '@noble/curves': 2.5.1
+      '@noble/hashes': 2.5.1
     transitivePeerDependencies:
       - supports-color
 
-  '@ethereumjs/common@10.1.0':
+  '@ethereumjs/common@10.2.0':
     dependencies:
-      '@ethereumjs/util': 10.1.0
+      '@ethereumjs/util': 10.2.0
       eventemitter3: 5.0.4
 
-  '@ethereumjs/evm@10.1.0':
+  '@ethereumjs/evm@10.2.0':
     dependencies:
-      '@ethereumjs/binarytree': 10.1.0
-      '@ethereumjs/common': 10.1.0
-      '@ethereumjs/statemanager': 10.1.0
-      '@ethereumjs/util': 10.1.0
-      '@noble/curves': 1.9.1
+      '@ethereumjs/common': 10.2.0
+      '@ethereumjs/statemanager': 10.2.0
+      '@ethereumjs/util': 10.2.0
+      '@noble/curves': 2.5.1
+      '@noble/hashes': 2.5.1
       debug: 4.4.3
-      ethereum-cryptography: 3.2.0
       eventemitter3: 5.0.4
     transitivePeerDependencies:
       - supports-color
 
-  '@ethereumjs/mpt@10.1.0':
+  '@ethereumjs/mpt@10.2.0':
     dependencies:
-      '@ethereumjs/rlp': 10.1.0
-      '@ethereumjs/util': 10.1.0
+      '@ethereumjs/rlp': 10.2.0
+      '@ethereumjs/util': 10.2.0
+      '@noble/hashes': 2.5.1
       debug: 4.4.3
-      ethereum-cryptography: 3.2.0
       lru-cache: 11.0.2
     transitivePeerDependencies:
       - supports-color
 
-  '@ethereumjs/rlp@10.1.0': {}
+  '@ethereumjs/rlp@10.2.0': {}
 
-  '@ethereumjs/statemanager@10.1.0':
+  '@ethereumjs/statemanager@10.2.0':
     dependencies:
-      '@ethereumjs/binarytree': 10.1.0
-      '@ethereumjs/common': 10.1.0
-      '@ethereumjs/mpt': 10.1.0
-      '@ethereumjs/rlp': 10.1.0
-      '@ethereumjs/util': 10.1.0
+      '@ethereumjs/binarytree': 10.2.0
+      '@ethereumjs/common': 10.2.0
+      '@ethereumjs/mpt': 10.2.0
+      '@ethereumjs/rlp': 10.2.0
+      '@ethereumjs/util': 10.2.0
       '@js-sdsl/ordered-map': 4.4.2
-      '@noble/hashes': 1.8.0
+      '@noble/hashes': 2.5.1
       debug: 4.4.3
-      ethereum-cryptography: 3.2.0
       lru-cache: 11.0.2
     transitivePeerDependencies:
       - supports-color
 
-  '@ethereumjs/tx@10.1.0':
+  '@ethereumjs/tx@10.2.0':
     dependencies:
-      '@ethereumjs/common': 10.1.0
-      '@ethereumjs/rlp': 10.1.0
-      '@ethereumjs/util': 10.1.0
-      ethereum-cryptography: 3.2.0
+      '@ethereumjs/common': 10.2.0
+      '@ethereumjs/rlp': 10.2.0
+      '@ethereumjs/util': 10.2.0
+      '@noble/curves': 2.5.1
+      '@noble/hashes': 2.5.1
 
-  '@ethereumjs/util@10.1.0':
+  '@ethereumjs/util@10.2.0':
     dependencies:
-      '@ethereumjs/rlp': 10.1.0
-      ethereum-cryptography: 3.2.0
+      '@ethereumjs/rlp': 10.2.0
+      '@noble/curves': 2.5.1
+      '@noble/hashes': 2.5.1
 
-  '@ethereumjs/vm@10.1.0':
+  '@ethereumjs/vm@10.2.0':
     dependencies:
-      '@ethereumjs/block': 10.1.0
-      '@ethereumjs/common': 10.1.0
-      '@ethereumjs/evm': 10.1.0
-      '@ethereumjs/mpt': 10.1.0
-      '@ethereumjs/rlp': 10.1.0
-      '@ethereumjs/statemanager': 10.1.0
-      '@ethereumjs/tx': 10.1.0
-      '@ethereumjs/util': 10.1.0
+      '@ethereumjs/block': 10.2.0
+      '@ethereumjs/common': 10.2.0
+      '@ethereumjs/evm': 10.2.0
+      '@ethereumjs/mpt': 10.2.0
+      '@ethereumjs/rlp': 10.2.0
+      '@ethereumjs/statemanager': 10.2.0
+      '@ethereumjs/tx': 10.2.0
+      '@ethereumjs/util': 10.2.0
+      '@noble/hashes': 2.5.1
       debug: 4.4.3
-      ethereum-cryptography: 3.2.0
       eventemitter3: 5.0.4
     transitivePeerDependencies:
       - supports-color
@@ -5647,15 +5639,17 @@ snapshots:
 
   '@noble/ciphers@1.3.0': {}
 
-  '@noble/curves@1.9.0':
-    dependencies:
-      '@noble/hashes': 1.8.0
-
   '@noble/curves@1.9.1':
     dependencies:
       '@noble/hashes': 1.8.0
 
+  '@noble/curves@2.5.1':
+    dependencies:
+      '@noble/hashes': 2.5.1
+
   '@noble/hashes@1.8.0': {}
+
+  '@noble/hashes@2.5.1': {}
 
   '@nodelib/fs.scandir@2.1.5':
     dependencies:
@@ -6977,14 +6971,6 @@ snapshots:
       '@types/estree': 1.0.9
 
   esutils@2.0.3: {}
-
-  ethereum-cryptography@3.2.0:
-    dependencies:
-      '@noble/ciphers': 1.3.0
-      '@noble/curves': 1.9.0
-      '@noble/hashes': 1.8.0
-      '@scure/bip32': 1.7.0
-      '@scure/bip39': 1.6.0
 
   event-target-shim@5.0.1: {}
 

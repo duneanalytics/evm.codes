@@ -1,0 +1,3 @@
+## Gas
+
+The static cost is {gasPrices|selfdestruct}. Sending a non-zero balance to an empty account (zero balance, zero nonce, and no code) adds {gasPrices|accountWriteGas} plus [state gas](/about) for {gasPrices|stateBytesPerNewAccount} bytes at {gasPrices|costPerStateByte} gas per byte ([EIP-8037](https://eips.ethereum.org/EIPS/eip-8037)). If `address` is cold, {gasPrices|coldaccountaccess} is also added (see [access sets](/about)). If neither applies, there is no dynamic cost.

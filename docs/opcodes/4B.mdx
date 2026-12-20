@@ -1,0 +1,24 @@
+---
+fork: Amsterdam
+group: Block Information
+---
+
+*Index 1 is top of the stack. See [PUSH](/#60).*
+
+## Stack output
+
+0. `slotNumber`: current block's beacon chain [slot number](https://eips.ethereum.org/EIPS/eip-7843).
+
+## Example
+
+| * | Input | Output |
+|--:|------:|-------:|
+| `1` | | `0` |
+
+[Reproduce in playground](/playground?fork=amsterdam&unit=Wei&codeType=Mnemonic&code='SLOTNUM'_).
+
+## Error cases
+
+The state changes done by the current context are [reverted](#FD) in those cases:
+- Not enough gas.
+- Stack overflow.

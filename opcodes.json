@@ -531,8 +531,8 @@
   },
   "4b": {
     "input": "",
-    "output": "",
-    "description": ""
+    "output": "slotNumber",
+    "description": "Get the block’s beacon chain slot number"
   },
   "4c": {
     "input": "",
@@ -1437,42 +1437,24 @@
     "description": ""
   },
   "d0": {
-    "input": "offset",
-    "output": "data",
-    "description": "Load 32-byte word from data section of EOF container to the stack"
+    "input": "",
+    "output": "",
+    "description": ""
   },
   "d1": {
     "input": "",
-    "output": "data",
-    "description": "Load 32-byte word from data section of EOF container at given offset to the stack"
+    "output": "",
+    "description": ""
   },
   "d2": {
     "input": "",
-    "output": "size",
-    "description": "Push data section size to the stack"
+    "output": "",
+    "description": ""
   },
   "d3": {
-    "input": "mem_offset | offset | size",
+    "input": "",
     "output": "",
-    "description": "Copy a segment of data section to memory",
-    "dynamicFee": {
-      "EOF": {
-        "inputs": {
-          "offset": {
-            "type": "number",
-            "label": "Input: memory offset"
-          },
-          "size": {
-            "type": "number",
-            "label": "Input: size"
-          },
-          "memorySize": {
-            "type": "number",
-            "label": "State: current memory size"
-          }
-        }
-      }
-    }
+    "description": ""
   },
   "d4": {
     "input": "",
@@ -1537,47 +1519,47 @@
   "e0": {
     "input": "",
     "output": "",
-    "description": "Alter the program counter to relative offset"
+    "description": ""
   },
   "e1": {
-    "input": "condition",
+    "input": "",
     "output": "",
-    "description": "Conditionally alter the program counter to relative offset"
+    "description": ""
   },
   "e2": {
-    "input": "case",
+    "input": "",
     "output": "",
-    "description": "Alter the program counter to a relative offset in jump table"
+    "description": ""
   },
   "e3": {
     "input": "",
     "output": "",
-    "description": "Call into a function"
+    "description": ""
   },
   "e4": {
     "input": "",
     "output": "",
-    "description": "Return from a function"
+    "description": ""
   },
   "e5": {
     "input": "",
     "output": "",
-    "description": "Chaining function calls without adding a new return stack frame"
+    "description": ""
   },
   "e6": {
-    "input": "",
-    "output": "",
-    "description": "Duplicate the stack item at the top of the stack"
+    "input": "... | value",
+    "output": "value | ... | value",
+    "description": "Duplicate the nth stack item (n from 17 to 235)"
   },
   "e7": {
-    "input": "",
-    "output": "",
-    "description": "Swap the stack item with the top stack item"
+    "input": "a | ... | b",
+    "output": "b | ... | a",
+    "description": "Exchange the 1st and (n+1)th stack items (n from 17 to 235)"
   },
   "e8": {
-    "input": "",
-    "output": "",
-    "description": "Swap between the first and second nibbles of the stack item"
+    "input": "... | a | ... | b",
+    "output": "... | b | ... | a",
+    "description": "Exchange the (n+1)th and (m+1)th stack items"
   },
   "e9": {
     "input": "",
@@ -1595,39 +1577,9 @@
     "description": ""
   },
   "ec": {
-    "input": "value | salt | input_offset | input_size",
-    "output": "address",
-    "description": "Create a contract using EOF container at given index",
-    "dynamicFee": {
-      "EOF": {
-        "inputs": {
-          "offset": {
-            "type": "number",
-            "label": "Input: offset"
-          },
-          "size": {
-            "type": "number",
-            "label": "Input: size"
-          },
-          "containerSize": {
-            "type": "number",
-            "label": "State: container size"
-          },
-          "memorySize": {
-            "type": "number",
-            "label": "State: current memory size"
-          },
-          "executionCost": {
-            "type": "number",
-            "label": "Estimated deployment execution cost"
-          },
-          "deployedSize": {
-            "type": "number",
-            "label": "Estimated deployed code size in bytes"
-          }
-        }
-      }
-    }
+    "input": "",
+    "output": "",
+    "description": ""
   },
   "ed": {
     "input": "",
@@ -1635,27 +1587,9 @@
     "description": ""
   },
   "ee": {
-    "input": "aux_data_offset | aux_data_size",
+    "input": "",
     "output": "",
-    "description": "Deploy container to an address",
-    "dynamicFee": {
-      "EOF": {
-        "inputs": {
-          "auxDataOffset": {
-            "type": "number",
-            "label": "Input: auxiliary data offset"
-          },
-          "auxDataSize": {
-            "type": "number",
-            "label": "Input: auxiliary data size in bytes"
-          },
-          "memorySize": {
-            "type": "number",
-            "label": "State: current memory size"
-          }
-        }
-      }
-    }
+    "description": ""
   },
   "ef": {
     "input": "",
@@ -1688,6 +1622,34 @@
           "deployedSize": {
             "type": "number",
             "label": "Estimated deployed code size in bytes"
+          }
+        }
+      },
+      "amsterdam": {
+        "inputs": {
+          "offset": {
+            "type": "number",
+            "label": "Input: offset"
+          },
+          "size": {
+            "type": "number",
+            "label": "Input: size"
+          },
+          "memorySize": {
+            "type": "number",
+            "label": "State: current memory size"
+          },
+          "executionCost": {
+            "type": "number",
+            "label": "Estimated deployment execution cost"
+          },
+          "deployedSize": {
+            "type": "number",
+            "label": "Estimated deployed code size in bytes"
+          },
+          "empty": {
+            "type": "boolean",
+            "label": "State: is the new address empty (no balance)?"
           }
         }
       }
@@ -2005,6 +1967,34 @@
             "label": "Estimated deployed code size in bytes"
           }
         }
+      },
+      "amsterdam": {
+        "inputs": {
+          "offset": {
+            "type": "number",
+            "label": "Input: offset"
+          },
+          "size": {
+            "type": "number",
+            "label": "Input: size"
+          },
+          "memorySize": {
+            "type": "number",
+            "label": "State: current memory size"
+          },
+          "executionCost": {
+            "type": "number",
+            "label": "Estimated deployment execution cost"
+          },
+          "deployedSize": {
+            "type": "number",
+            "label": "Estimated deployed code size in bytes"
+          },
+          "empty": {
+            "type": "boolean",
+            "label": "State: is the new address empty (no balance)?"
+          }
+        }
       }
     }
   },
@@ -2014,79 +2004,19 @@
     "description": ""
   },
   "f7": {
-    "input": "offset",
-    "output": "data",
-    "description": "Push 32-byte word from the return data at offset onto the stack"
+    "input": "",
+    "output": "",
+    "description": ""
   },
   "f8": {
-    "input": "target_address | input_offset | input_size | value",
-    "output": "status",
-    "description": "Drop-in replacement for CALL instruction",
-    "dynamicFee": {
-      "EOF": {
-        "inputs": {
-          "value": {
-            "type": "number",
-            "label": "Input: value"
-          },
-          "offset": {
-            "type": "number",
-            "label": "Input: offset"
-          },
-          "size": {
-            "type": "number",
-            "label": "Input: size"
-          },
-          "memorySize": {
-            "type": "number",
-            "label": "State: current memory size"
-          },
-          "cold": {
-            "type": "boolean",
-            "label": "State: 'targetAddress' is cold?"
-          },
-          "empty": {
-            "type": "boolean",
-            "label": "State: is the called account empty?"
-          },
-          "executionCost": {
-            "type": "number",
-            "label": "Estimated execution cost"
-          }
-        }
-      }
-    }
+    "input": "",
+    "output": "",
+    "description": ""
   },
   "f9": {
-    "input": "target_address | input_offset | input_size",
-    "output": "status",
-    "description": "Drop-in replacement for DELEGATECALL instruction",
-    "dynamicFee": {
-      "EOF": {
-        "inputs": {
-          "offset": {
-            "type": "number",
-            "label": "Input: offset"
-          },
-          "size": {
-            "type": "number",
-            "label": "Input: size"
-          },
-          "memorySize": {
-            "type": "number",
-            "label": "State: current memory size"
-          },
-          "cold": {
-            "type": "boolean",
-            "label": "State: 'targetAddress' is cold?"
-          },
-          "executionCost": {
-            "type": "number",
-            "label": "Estimated execution cost"
-          }
-        }
-      }
-    }
+    "input": "",
+    "output": "",
+    "description": ""
   },
   "fa": {
     "input": "gas | address | argsOffset | argsSize | retOffset | retSize",
@@ -2156,35 +2086,9 @@
     }
   },
   "fb": {
-    "input": "target_address | input_offset | input_size",
-    "output": "status",
-    "description": "Drop-in replacement for STATICCALL instruction",
-    "dynamicFee": {
-      "EOF": {
-        "inputs": {
-          "offset": {
-            "type": "number",
-            "label": "Input: offset"
-          },
-          "size": {
-            "type": "number",
-            "label": "Input: size"
-          },
-          "memorySize": {
-            "type": "number",
-            "label": "State: current memory size"
-          },
-          "cold": {
-            "type": "boolean",
-            "label": "State: 'targetAddress' is cold?"
-          },
-          "executionCost": {
-            "type": "number",
-            "label": "Estimated execution cost"
-          }
-        }
-      }
-    }
+    "input": "",
+    "output": "",
+    "description": ""
   },
   "fc": {
     "input": "",
